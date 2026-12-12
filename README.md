@@ -34,7 +34,7 @@ Only change script execution policies when you trust the scripts you run.
 
 ### `Backup-LastPass.ps1`
 
-Creates a strongly encrypted 7-Zip archive, then securely overwrites and deletes the original plain-text CSV.
+Creates a strongly encrypted 7-Zip archive, then deletes the original plain-text CSV.
 
 ```powershell
 .\Backup-LastPass.ps1
@@ -53,7 +53,7 @@ Custom paths:
   -SevenZipPath "C:\Program Files\7-Zip\7z.exe"
 ```
 
-The script creates an archive named `LastPass_Backup_yyyy-MM-dd_HHmm.7z` using AES-256 encryption and encrypted headers. It prompts for a backup password twice, overwrites the CSV with random data, deletes it, and attempts to scrub free space with `cipher /w`.
+The script creates an archive named `LastPass_Backup_yyyy-MM-dd_HHmm.7z` using AES-256 encryption and encrypted headers. It prompts for a backup password twice, then deletes the CSV after successfully creating the archive. Deletion is not secure erasure; keep the CSV on encrypted storage.
 
 ### `Find-LastPassEntry.ps1`
 
@@ -100,7 +100,7 @@ Custom backup directory or 7-Zip path:
 ## Security Notes
 
 - The CSV export contains plaintext passwords and must be treated as highly sensitive.
-- Free-space wiping is best-effort and may not reliably erase data on SSDs or virtualized storage.
+- Deleting the CSV does not securely erase residual data from storage; keep it on encrypted storage.
 - `Find-LastPassEntry.ps1` displays passwords in the terminal and can copy one to the clipboard.
 - Anyone with the backup password may decrypt all entries in the archive.
 - Keep backups on encrypted storage and follow your organization's data handling policy.

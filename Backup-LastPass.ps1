@@ -72,23 +72,9 @@ finally {
     [System.GC]::Collect()
 }
 
-# 4. Overwrite the plain-text CSV with random bytes before deleting
-Write-Host "Shredding plain-text CSV..." -ForegroundColor Yellow
-$fileInfo = Get-Item $CsvPath
-$length = $fileInfo.Length
-if ($length -gt 0) {
-    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-    $randomBytes = New-Object byte[] $length
-    $rng.GetBytes($randomBytes)
-    [System.IO.File]::WriteAllBytes($CsvPath, $randomBytes)
-    $rng.Dispose()
-}
+# 4. Delete the plain-text CSV after the encrypted archive is created
+Write-Host "Deleting plain-text CSV..." -ForegroundColor Yellow
 Remove-Item -Path $CsvPath -Force
-
-# 5. Optional: Wipe free space on the drive where the CSV lived (handles NTFS/SSD wear-leveling best-effort)
-$driveLetter = (Split-Path -Qualifier $CsvPath)
-Write-Host "Running Windows cipher /w on $driveLetter to scrub deleted free space (Ctrl+C to skip)..." -ForegroundColor DarkGray
-cipher /w:$driveLetter | Out-Null
 
 Write-Host "Done! Encrypted backup saved to: $archivePath" -ForegroundColor Green
 
